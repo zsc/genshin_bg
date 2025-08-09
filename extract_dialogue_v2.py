@@ -13,6 +13,17 @@ def clean_text(text):
     text = re.sub(r'\s+', ' ', text)
     return text.strip()
 
+def format_dialogue_with_line_breaks(text):
+    """Add line breaks before each speaker name in combined dialogue"""
+    # Pattern to match character names followed by colon
+    # This matches Chinese characters, letters, and common separators followed by Chinese or English colon
+    pattern = r'([^\n])([\u4e00-\u9fff]+[·]?[\u4e00-\u9fff]*[：:])'
+    # Add newline before speaker name if not already at start of line
+    text = re.sub(pattern, r'\1\n\2', text)
+    # Clean up any double newlines that might have been created
+    text = re.sub(r'\n{3,}', '\n\n', text)
+    return text.strip()
+
 def extract_structured_dialogue(html_file):
     """Extract dialogue with section structure from Genshin Impact wiki HTML"""
     
@@ -50,6 +61,45 @@ def extract_structured_dialogue(html_file):
                     if div_text not in results:
                         results.append(div_text)
             
+            # Check for collapsible content sections
+            if 'ys-collapse-content' in elem.get('class', []):
+                # Extract all dialogue from collapsible sections
+                for p in elem.find_all('p'):
+                    # Process the p tag contents to preserve br tags as line breaks
+                    lines = []
+                    current_line = []
+                    
+                    for child in p.children:
+                        if isinstance(child, NavigableString):
+                            text = clean_text(str(child))
+                            if text:
+                                current_line.append(text)
+                        elif child.name == 'br':
+                            # When we hit a br tag, save current line and start new one
+                            if current_line:
+                                lines.append(''.join(current_line))
+                                current_line = []
+                        else:
+                            text = clean_text(child.get_text())
+                            if text:
+                                current_line.append(text)
+                    
+                    # Don't forget the last line if it exists
+                    if current_line:
+                        lines.append(''.join(current_line))
+                    
+                    # Add each line separately to results
+                    for line in lines:
+                        if line.strip() and line not in results:
+                            results.append(line)
+                
+                # Also get direct text content that might be outside p tags
+                for content in elem.contents:
+                    if isinstance(content, NavigableString):
+                        text = clean_text(str(content))
+                        if text and text not in results and not any(text in r for r in results[-5:] if r):
+                            results.append(text)
+            
             # Check for plotFrame divs
             if 'plotFrame' in elem.get('class', []):
                 # Get dialogue options (player choices)
@@ -78,6 +128,12 @@ def extract_structured_dialogue(html_file):
                                 if text and text not in ['—', '——']:
                                     results.append(text)
         
+        elif elem.name == 'font':
+            # Extract narrative text in font tags
+            text = elem.get_text(strip=True)
+            if text and text not in results and not any(text in r for r in results[-5:] if r):
+                results.append(text)
+        
         elif elem.name == 'li':
             # Get dialogue from list items
             text = clean_text(elem.get_text())
@@ -86,9 +142,10 @@ def extract_structured_dialogue(html_file):
                     results.append(text)
         
         elif elem.name == 'p':
-            # Check for dialogue in paragraphs
+            # Check for dialogue and narrative in paragraphs
             text = clean_text(elem.get_text())
-            if text and ('：' in text or '：' in text):
+            # Include paragraphs with dialogue or those that are standalone narratives
+            if text and (('：' in text or '：' in text) or (elem.parent and 'ys-collapse' in elem.parent.get('class', []))):
                 if text not in results:
                     results.append(text)
     
