@@ -22,7 +22,6 @@ ENV/
 .DS_Store
 
 # Output files
-*.txt
 !requirements.txt
 
 # Logs
