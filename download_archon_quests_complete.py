@@ -20,6 +20,7 @@ def get_all_archon_quests():
     """获取所有魔神任务的完整列表"""
     
     # 完整的魔神任务列表，基于wiki实际内容
+    # 序章3幕，第一章4幕，第二章5幕（含序幕），第三章6幕，第四章6幕，第五章7幕（含幕间），间章4幕
     archon_quests = {
         "序章": [
             ("第一幕·捕风的异乡人", "https://wiki.biligame.com/ys/捕风的异乡人"),
@@ -45,34 +46,30 @@ def get_all_archon_quests():
             ("第三幕·迷梦与空幻与欺骗", "https://wiki.biligame.com/ys/迷梦与空幻与欺骗"),
             ("第四幕·赤土之王与三朝圣者", "https://wiki.biligame.com/ys/赤土之王与三朝圣者"),
             ("第五幕·虚空鼓动，劫火高扬", "https://wiki.biligame.com/ys/虚空鼓动，劫火高扬"),
-            ("第六幕·正义的酬报", "https://wiki.biligame.com/ys/正义的酬报"),
-        ],
-        "间章·第一幕": [
-            ("风起鹤归", "https://wiki.biligame.com/ys/风起鹤归"),
-        ],
-        "间章·第二幕": [
-            ("危途疑踪", "https://wiki.biligame.com/ys/危途疑踪"),
-        ],
-        "第三章·幕间": [
-            ("流沙如泪的神殿", "https://wiki.biligame.com/ys/流沙如泪的神殿"),
-        ],
-        "间章·第三幕": [
-            ("倾落伽蓝", "https://wiki.biligame.com/ys/倾落伽蓝"),
+            ("第六幕·卡利贝尔", "https://wiki.biligame.com/ys/卡利贝尔"),
         ],
         "第四章": [
-            ("序幕·白露与黑潮的序诗", "https://wiki.biligame.com/ys/白露与黑潮的序诗"),
-            ("第一幕·罪人舞步旋", "https://wiki.biligame.com/ys/罪人舞步旋"),
-            ("第二幕·献给某人的蔷薇", "https://wiki.biligame.com/ys/献给某人的蔷薇"),
-            ("第三幕·致水神，致正义", "https://wiki.biligame.com/ys/致水神，致正义"),
-            ("第四幕·审判之刃", "https://wiki.biligame.com/ys/审判之刃"),
-            ("第五幕·罪人的终幕咏叹调", "https://wiki.biligame.com/ys/罪人的终幕咏叹调"),
+            ("第一幕·白露与黑潮的序诗", "https://wiki.biligame.com/ys/白露与黑潮的序诗"),
+            ("第二幕·仿若无因飘落的轻雨", "https://wiki.biligame.com/ys/仿若无因飘落的轻雨"),
+            ("第三幕·向深水中的晨星", "https://wiki.biligame.com/ys/向深水中的晨星"),
+            ("第四幕·谕示胎动的终焉之刻", "https://wiki.biligame.com/ys/谕示胎动的终焉之刻"),
+            ("第五幕·罪人舞步旋", "https://wiki.biligame.com/ys/罪人舞步旋"),
+            ("第六幕·睡前故事", "https://wiki.biligame.com/ys/睡前故事"),
         ],
         "第五章": [
-            ("第一幕·烈火的薪传", "https://wiki.biligame.com/ys/烈火的薪传"),
-            ("第二幕·黑石失落之后", "https://wiki.biligame.com/ys/黑石失落之后"),
-            ("第三幕·悼歌方奏响", "https://wiki.biligame.com/ys/悼歌方奏响"),
-            ("第四幕·坚炎之约，落日之时", "https://wiki.biligame.com/ys/坚炎之约，落日之时"),
-            ("第五幕·逝烬重燃", "https://wiki.biligame.com/ys/逝烬重燃"),
+            ("第一幕·荣花与炎日之途", "https://wiki.biligame.com/ys/荣花与炎日之途"),
+            ("第二幕·黑石湮落白石下", "https://wiki.biligame.com/ys/黑石湮落白石下"),
+            ("第三幕·镜与谜烟的彼方", "https://wiki.biligame.com/ys/镜与谜烟的彼方"),
+            ("第四幕·命定将焚的虹光", "https://wiki.biligame.com/ys/命定将焚的虹光"),
+            ("幕间·万火归一", "https://wiki.biligame.com/ys/万火归一"),
+            ("第五幕·炽烈的还魂诗", "https://wiki.biligame.com/ys/炽烈的还魂诗"),
+            ("第六幕·你存在的时空", "https://wiki.biligame.com/ys/你存在的时空"),
+        ],
+        "间章": [
+            ("第一幕·风起鹤归", "https://wiki.biligame.com/ys/风起鹤归"),
+            ("第二幕·危途疑踪", "https://wiki.biligame.com/ys/危途疑踪"),
+            ("第三幕·倾落伽蓝", "https://wiki.biligame.com/ys/倾落伽蓝"),
+            ("第四幕·悖理", "https://wiki.biligame.com/ys/悖理"),
         ],
     }
     
