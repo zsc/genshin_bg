@@ -13,6 +13,34 @@ def clean_text(text):
     text = re.sub(r'\s+', ' ', text)
     return text.strip()
 
+def should_skip_text(text):
+    """Check if text is wiki header/footer content that should be skipped"""
+    skip_patterns = [
+        '旅行者酒馆',
+        'CC BY-NC-SA',
+        'CC BY',  # Also catch just "CC BY"
+        '大猫雷恩',
+        '免责声明',
+        '反馈留言',
+        '编辑教程',
+        '收藏方法',
+        '感谢',
+        '阅读：',
+        '更新日期：',
+        '最新编辑：',
+        '皖网文',
+        '皖ICP证',
+        '皖B2-',
+        'WIKI功能',
+        '目录',
+        '编辑'  # Catch standalone "编辑"
+    ]
+    
+    for pattern in skip_patterns:
+        if pattern in text:
+            return True
+    return False
+
 def split_dialogue_by_speakers(text):
     """Split combined dialogue lines by speaker names"""
     # Pattern to match speaker names (Chinese chars, possibly with middle dot) followed by colon
@@ -46,7 +74,12 @@ def extract_structured_dialogue(html_file):
     # Get the main content div
     main_content = soup.find('div', class_='sectionMain')
     if not main_content:
-        main_content = soup
+        # Try to find the main content area more specifically
+        main_content = soup.find('div', id='bodyContent')
+        if not main_content:
+            main_content = soup.find('div', class_='mw-parser-output')
+            if not main_content:
+                main_content = soup
     
     # Process all sections in order
     for elem in main_content.descendants:
@@ -101,14 +134,14 @@ def extract_structured_dialogue(html_file):
                     
                     # Add each line separately to results
                     for line in lines:
-                        if line.strip() and line not in results:
+                        if line.strip() and line not in results and not should_skip_text(line):
                             results.append(line)
                 
                 # Also get direct text content that might be outside p tags
                 for content in elem.contents:
                     if isinstance(content, NavigableString):
                         text = clean_text(str(content))
-                        if text and text not in results and not any(text in r for r in results[-5:] if r):
+                        if text and text not in results and not any(text in r for r in results[-5:] if r) and not should_skip_text(text):
                             results.append(text)
             
             # Check for plotFrame divs
@@ -153,48 +186,48 @@ def extract_structured_dialogue(html_file):
                                 
                                 # Add each line separately to results
                                 for line in lines:
-                                    if line.strip() and line not in results:
+                                    if line.strip() and line not in results and not should_skip_text(line):
                                         results.append(line)
                         
                                 # Also process direct content not in p tags
                         for child in content.children:
                             if isinstance(child, NavigableString):
                                 text = clean_text(str(child))
-                                if text and text not in ['—', '——'] and text not in results:
+                                if text and text not in ['—', '——'] and text not in results and not should_skip_text(text):
                                     # Check if this contains multiple speakers on one line
                                     split_lines = split_dialogue_by_speakers(text)
                                     for line in split_lines:
-                                        if line not in results:
+                                        if line not in results and not should_skip_text(line):
                                             results.append(line)
                             elif child.name not in ['p', 'br', 'hr', 'span']:
                                 # Process other elements but skip the ones we handled
                                 text = clean_text(child.get_text())
-                                if text and text not in ['—', '——'] and text not in results:
+                                if text and text not in ['—', '——'] and text not in results and not should_skip_text(text):
                                     # Check if this contains multiple speakers on one line
                                     split_lines = split_dialogue_by_speakers(text)
                                     for line in split_lines:
-                                        if line not in results:
+                                        if line not in results and not should_skip_text(line):
                                             results.append(line)
                             elif child.name == 'span':
                                 # Process span content separately
                                 text = clean_text(child.get_text())
-                                if text and '::' not in text and text not in results:
+                                if text and '::' not in text and text not in results and not should_skip_text(text):
                                     # Check if this contains multiple speakers on one line
                                     split_lines = split_dialogue_by_speakers(text)
                                     for line in split_lines:
-                                        if line not in results:
+                                        if line not in results and not should_skip_text(line):
                                             results.append(line)
         
         elif elem.name == 'font':
             # Extract narrative text in font tags
             text = elem.get_text(strip=True)
-            if text and text not in results and not any(text in r for r in results[-5:] if r):
+            if text and text not in results and not any(text in r for r in results[-5:] if r) and not should_skip_text(text):
                 results.append(text)
         
         elif elem.name == 'li':
             # Get dialogue from list items
             text = clean_text(elem.get_text())
-            if text and ('：' in text or '：' in text):
+            if text and ('：' in text or '：' in text) and not should_skip_text(text):
                 if text not in results and not any(text in r for r in results[-10:] if r):
                     results.append(text)
         
@@ -202,19 +235,19 @@ def extract_structured_dialogue(html_file):
             # Check for dialogue and narrative in paragraphs
             text = clean_text(elem.get_text())
             # Include paragraphs with dialogue or those that are standalone narratives
-            if text and (('：' in text or '：' in text) or (elem.parent and 'ys-collapse' in elem.parent.get('class', []))):
+            if text and (('：' in text or '：' in text) or (elem.parent and 'ys-collapse' in elem.parent.get('class', []))) and not should_skip_text(text):
                 if text not in results:
                     # Check if this contains multiple speakers on one line
                     split_lines = split_dialogue_by_speakers(text)
                     for line in split_lines:
-                        if line not in results:
+                        if line not in results and not should_skip_text(line):
                             results.append(line)
     
-    # Remove duplicates while preserving order
+    # Remove duplicates while preserving order and filter out unwanted content
     seen = set()
     unique_results = []
     for item in results:
-        if item not in seen:
+        if item not in seen and not should_skip_text(item):
             seen.add(item)
             unique_results.append(item)
     
